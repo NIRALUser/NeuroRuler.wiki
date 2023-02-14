@@ -1,4 +1,4 @@
-Here are some quick summaries of our project's dependencies.
+Here are some quick summaries of our project's dependencies. This is closely related to our [Platform Selection](https://tarheels.live/comp523teamd/platform-selection/) doc.
 
 ## SimpleITK
 
