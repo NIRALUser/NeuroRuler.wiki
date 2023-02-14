@@ -4,7 +4,7 @@ Here are some quick summaries of our project's dependencies. Also see our [Platf
 
 - For image processing (rotations, among a lot of other things)
 - Can probably be used in the head circumference computation also
-- Supports `.nrrd` and `.nii` and `.nii.gz`
+- [Supports `.nrrd` and `.nii` and `.nii.gz`](https://simpleitk.readthedocs.io/en/master/IO.html)
 
 ### How to use
 
