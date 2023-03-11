@@ -20,6 +20,7 @@ Here are some quick summaries of our project's dependencies. Also see [Platform 
 
 - [Contours](https://docs.opencv.org/4.x/d4/d73/tutorial_py_contours_begin.html) (easy to understand)
 - [findContours](https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html#gadf1ad6a0b82947fa1fe3c3d497f260e0)
+- [How to sort contours largest to smallest](https://stackoverflow.com/questions/62274412/cv2-approxpolydp-cv2-arclength-how-these-works)
 - For computing circumference from an image.
 - See usage in Playground/circumference_algorithm/CircumferenceAlg.ipynb.
 - Run `contours, hierarchy = cv2.findContours(edges, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)`, where edges is a `np.ndarray` binary bitmap representing the contours of an image. `edges` should have 0 values for background and either 1 or 255 for foreground (arc length result will be the same).
