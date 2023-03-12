@@ -10,6 +10,7 @@ Here are some quick summaries of our project's dependencies. Also see [Platform 
 - [YouTube video](https://www.youtube.com/watch?v=MOItX2aKTGc)
 - [YouTube playlist](https://www.youtube.com/watch?v=Vde5SH8e1OQ&list=PLzMcBGfZo4-lB8MZfHPLTEHO9zJDDLpYj)
 - There are [errors](https://stackoverflow.com/questions/69870103/how-to-fix-pyqt6-tools-installation-error) when installing `pyqt-tools` on Python 3.10. Reverting to Python 3.9 could fix it. But it also seems like we might not need `pyqt-tools`.
+- [No major differences](https://www.pythonguis.com/faq/pyqt5-vs-pyqt6/#:~:text=As%20we've%20discovered%2C%20there,d%20suggest%20starting%20with%20PyQt6.) between PyQt5 and PyQt6.
 
 # `SimpleITK`
 
