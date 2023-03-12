@@ -1,12 +1,22 @@
 Here are some quick summaries of our project's dependencies. Also see [Platform Selection](https://tarheels.live/comp523teamd/platform-selection/).
 
-## `SimpleITK`
+# `PyQt`
+
+- GUI
+
+## How to use
+
+- Download [QtDesigner](https://build-system.fman.io/qt-designer-download).
+- [YouTube video](https://www.youtube.com/watch?v=MOItX2aKTGc)
+- [YouTube playlist](https://www.youtube.com/watch?v=Vde5SH8e1OQ&list=PLzMcBGfZo4-lB8MZfHPLTEHO9zJDDLpYj)
+
+# `SimpleITK`
 
 - For image processing (rotations, among a lot of other things)
 - Can probably be used in the head circumference computation also
 - [Supports `.nrrd` and `.nii` and `.nii.gz`](https://simpleitk.readthedocs.io/en/master/IO.html)
 
-### How to use
+## How to use
 
 - [SimpleITK tutorial](https://simpleitk.org/TUTORIAL/)
     - There are a few setup instructions.
@@ -16,23 +26,21 @@ Here are some quick summaries of our project's dependencies. Also see [Platform 
         - Just looking at the names of the other notebooks (i.e., haven't looked at the content), I (Jesse) don't think they'll be of use. Might be wrong.
     - There's also a list of tutorial YouTube videos. The notebooks are easily understandable though, so I recommend the notebooks.
 
-## `opencv`
+# `opencv`
 
 - For computing circumference from an image.
 
-### How to use
+## How to use
 
 - [Contours](https://docs.opencv.org/4.x/d4/d73/tutorial_py_contours_begin.html) (easy to understand)
-- [findContours](https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html#gadf1ad6a0b82947fa1fe3c3d497f260e0), full documentation
-- [How to sort contours largest to smallest](https://stackoverflow.com/questions/62274412/cv2-approxpolydp-cv2-arclength-how-these-works)
-- See usage in Playground/circumference_algorithm/CircumferenceAlg.ipynb.
+- [findContours](https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html#gadf1ad6a0b82947fa1fe3c3d497f260e0) (full documentation)
 - Run `contours, hierarchy = cv2.findContours(edges, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)`, where edges is a `np.ndarray` binary bitmap representing the contours of an image. `edges` should have 0 values for background and either 1 or 255 for foreground (arc length result will be the same).
 - `contours` is then an array of contours that `findContours` detects.
 - `contours[0]` would be a `np.ndarray` array of arrays that looks like `[[[122  76]] [[121  77]] [[107  77]] ... [[106  78]]]`, which represents boundary points of the contour, based on the documentation.
 - There could be multiple contours (i.e. `contours[0]`, `contours[1]`, `contours[2]`...).
 - `hierarchy` is explained in the `findContours` documentation. tl;dr it's a list with the same number of elements as `contours`. Each element has 4 elements, and the last one is the index of the parent contour. -1 if that contour has no parent.
 
-## `warnings`, `functools`
+# `warnings`, `functools`
 
 - Not dependencies. These are built into Python.
 - It's to be able to mark functions `@deprecated`.
