@@ -13,6 +13,8 @@ Here are some quick summaries of our project's dependencies. Also see [Platform 
   - He exports QtDesigner's Python code and codes starting from the raw Python code. I think this is a worse approach. But the videos are otherwise great.
 - There are [errors](https://stackoverflow.com/questions/69870103/how-to-fix-pyqt6-tools-installation-error) when installing `pyqt-tools` on Python 3.10. Reverting to Python 3.9 could fix it. But it also seems like we might not need `pyqt-tools`.
 - [No major differences](https://www.pythonguis.com/faq/pyqt5-vs-pyqt6/#:~:text=As%20we've%20discovered%2C%20there,d%20suggest%20starting%20with%20PyQt6.) between PyQt5 and PyQt6.
+- We will use [`QPixmap`](https://doc.qt.io/qt-6/qpixmap.html) or [QBitmap](https://doc.qt.io/qt-6/qbitmap.html) to render the image.
+  - Can it be rendered from an array or does it have to be a `jpg/png` file?
 
 # `SimpleITK`
 
