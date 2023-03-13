@@ -53,3 +53,11 @@ Here are some quick summaries of our project's dependencies. Also see [Platform 
 - Not dependencies. These are built into Python.
 - It's to be able to mark functions `@deprecated`.
   - See imgproc_helpers.py for an example.
+
+# `pathlib`
+
+- Also built into Python.
+- Replaces `str` paths.
+- Platform independent ('C:\\...' vs. 'Users/<user>/...` would be a problem with `str` but not `pathlib.Path`)
+- [Python documentation](https://docs.python.org/3/library/pathlib.html)
+- [FreeCodeCamp](https://www.freecodecamp.org/news/how-to-use-pathlib-module-in-python/)
