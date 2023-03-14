@@ -15,8 +15,18 @@ Here are some quick summaries of our project's dependencies. Also see [Platform 
 - There are [errors](https://stackoverflow.com/questions/69870103/how-to-fix-pyqt6-tools-installation-error) when installing `pyqt-tools` on Python 3.10. Reverting to Python 3.9 could fix it. But it also seems like we might not need `pyqt-tools`.
 - [No major differences](https://www.pythonguis.com/faq/pyqt5-vs-pyqt6/#:~:text=As%20we've%20discovered%2C%20there,d%20suggest%20starting%20with%20PyQt6.) between PyQt5 and PyQt6.
 - We will use [`QPixmap`](https://doc.qt.io/qt-6/qpixmap.html) or [QBitmap](https://doc.qt.io/qt-6/qbitmap.html) to render the image.
-  - Can it be rendered from an array or does it have to be a `jpg/png` file?
 - To make the elements resizable, the top-level widget needs to be a layout. Do this by right clicking outside of any element and selecting Layout.
+- When rendering `QPixmap` directly from a `numpy` array, note that the two libraries treat `w` and `h` differently.
+
+```
+slice_np: np.ndarray = np.array([[65535, 0, 0, 0], [0, 0, 0, 65535]], dtype='uint16')
+qImg: QImage = QImage(slice_np.data, slice_np.shape[1], slice_np.shape[0], QImage.Format_Grayscale16)
+self.ui.image.setPixmap(QPixmap(qImg))
+```
+
+<img width="526" alt="image" src="https://user-images.githubusercontent.com/69875698/224999132-0f722c08-3a97-45b7-b2c2-ec2bd8580405.png">
+
+Result
 
 # `SimpleITK`
 
