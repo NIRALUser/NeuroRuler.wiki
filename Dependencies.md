@@ -1,3 +1,5 @@
+# DEPRECATED, OLD. Moved to homepage
+
 Here are some quick summaries of our project's dependencies. Also see [Platform Selection](https://tarheels.live/comp523teamd/platform-selection/).
 
 # `PyQt`
