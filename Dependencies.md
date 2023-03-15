@@ -1,75 +1,224 @@
-# DEPRECATED, OLD. Moved to homepage
+# Dependencies
 
-Here are some quick summaries of our project's dependencies. Also see [Platform Selection](https://tarheels.live/comp523teamd/platform-selection/).
+We use `pip` to manage dependencies. Install them with `pip install -r requirements.txt`.
 
-# `PyQt`
+## [SimpleITK](https://simpleitk.readthedocs.io/en/master/) (`sitk`)
 
-- GUI
+For image processing.
 
-## How to use
+### I/O, 3D rotation, and slicing
 
-- Download [QtDesigner](https://build-system.fman.io/qt-designer-download).
-- [YouTube video](https://www.youtube.com/watch?v=MOItX2aKTGc)
-  - He imports QtDesigner's `.ui` file and codes the rest.
-- [YouTube playlist](https://www.youtube.com/watch?v=Vde5SH8e1OQ&list=PLzMcBGfZo4-lB8MZfHPLTEHO9zJDDLpYj)
-  - He exports QtDesigner's Python code and codes starting from the raw Python code. I think this is a worse approach. But the videos are otherwise great.
-- [Multiple screens](https://www.youtube.com/watch?v=82v2ZR-g6wY)
-- There are [errors](https://stackoverflow.com/questions/69870103/how-to-fix-pyqt6-tools-installation-error) when installing `pyqt-tools` on Python 3.10. Reverting to Python 3.9 could fix it. But it also seems like we might not need `pyqt-tools`.
-- [No major differences](https://www.pythonguis.com/faq/pyqt5-vs-pyqt6/#:~:text=As%20we've%20discovered%2C%20there,d%20suggest%20starting%20with%20PyQt6.) between PyQt5 and PyQt6.
-- We will use [`QPixmap`](https://doc.qt.io/qt-6/qpixmap.html) or [QBitmap](https://doc.qt.io/qt-6/qbitmap.html) to render the image.
-- To make the elements resizable, the top-level widget needs to be a layout. Do this by right clicking outside of any element and selecting Layout.
-- When rendering `QPixmap` directly from a `numpy` array, note that the two libraries treat `w` and `h` differently.
+Most of this code is in [`mri_image.py`](https://github.com/COMP523TeamD/HeadCircumferenceTool/blob/main/src/utils/mri_image.py).
 
+#### Example
+
+```py
+import SimpleITK as sitk
+import numpy as np
+
+# Read in a file 
+reader: sitk.ImageFileReader = sitk.ImageFileReader()
+reader.SetFileName('some path')
+mri_3d: sitk.Image = reader.Execute()
+
+# Get its dimensions
+dimensions: tuple = mri_3d.GetSize() 
+
+# 3D rotation setup
+theta_x, theta_y, theta_z = 30, 45, 90
+euler_3d_transform: sitk.Euler3DTransform = sitk.Euler3DTransform()
+euler_3d_transform.SetCenter(mri_3d.TransformContinuousIndexToPhysicalPoint(
+            [((dimension - 1) / 2.0) for dimension in dimensions]))
+euler_3d_transform.SetRotation(theta_x, theta_y, theta_z) 
+
+# 3D rotate
+rotated_3d: sitk.Image = sitk.Resample(mri_3d, euler_3d_transform)
+
+# 2D slice
+slice_z = 50
+rotated_slice: sitk.Image = rotated_3d[:, :, slice_z]
+
+# Convert to numpy array
+# NOTE: GetArrayFromImage returns a transpose of the sitk representation!
+slice_np: np.ndarray = sitk.GetArrayFromImage(rotated_slice)
+
+# Retranspose
+# This returns a view of the array with axes transposed but doesn't modify the internal memory
+slice_np = np.transpose(slice_np)
 ```
-slice_np: np.ndarray = np.array([[65535, 0, 0, 0], [0, 0, 0, 65535]], dtype='uint16')
-qImg: QImage = QImage(slice_np.data, slice_np.shape[1], slice_np.shape[0], QImage.Format_Grayscale16)
-self.ui.image.setPixmap(QPixmap(qImg))
+
+### Filtering
+
+See [`contour()`](https://github.com/COMP523TeamD/HeadCircumferenceTool/blob/main/src/utils/imgproc.py), which produces a binary (0|1) `np` array with only elements on the contour = 1.
+
+### Setup for Jupyter notebooks and other resources
+
+This is not necessary for anything in `src/`.
+
+https://simpleitk.org/TUTORIAL/
+
+- This links to a bunch of tutorial Jupyter notebook files.
+- But what's in `src/` should suffice for this project.
+
+### File formats supported
+
+https://simpleitk.readthedocs.io/en/master/IO.html
+
+## Numpy (`np`)
+
+For image processing and arc length calculation.
+
+In the [SimpleITK](#simpleitk-sitk) section, we converted the `sitk` representation to a `np` array.
+
+We also re-transposed the `np` array to match the `sitk` representation.
+
+From here, we do two things: [image visualization in GUI](#image-visualization) and [arc length computation](#opencv).
+
+## Opencv
+
+For arc length calculation from a `np` array representing a binary contour.
+
+First, read through [contours](https://docs.opencv.org/4.x/d4/d73/tutorial_py_contours_begin.html) (easy to understand) and [findContours](https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html#gadf1ad6a0b82947fa1fe3c3d497f260e0) (full documentation).
+
+Then see [`length_of_contour()`](https://github.com/COMP523TeamD/HeadCircumferenceTool/blob/main/src/utils/imgproc.py), which produces a `float` from a binary contour. 
+
+## [PyQt6](https://doc.qt.io/qtforpython/)
+
+For GUI (View and Controller).
+
+### QtDesigner
+
+For drag-and-drop GUI design. Generates [`main.ui`](https://github.com/COMP523TeamD/HeadCircumferenceTool/blob/main/src/GUI/main.ui) and [`circumference.ui`](https://github.com/COMP523TeamD/HeadCircumferenceTool/blob/main/src/GUI/circumference.ui), which are then loaded into Python code.
+
+Install it [here](https://build-system.fman.io/qt-designer-download).
+
+Then open the `.ui` files in QtDesigner. You'll get the idea.
+
+### Controller stuff
+
+There isn't a `Controller` class.
+
+QtDesigner allows you to assign names to elements.
+
+Then these elements are accessible from code.
+
+See [`src/GUI/main.py`](https://github.com/COMP523TeamD/HeadCircumferenceTool/blob/main/src/GUI/main.py). 
+
+Specifically, see `MainWindow.__init__()` for connecting functions to elements.
+
+See `MainWindow.rotate_x()` for an example of setting elements and getting values of elements.
+
+### StackedWidget
+
+For switching between the two windows `MAIN_WINDOW` and `CIRCUMFERENCE_WINDOW`.
+
+### Layout
+
+Laying out elements in horizontal and vertical layouts allows the GUI elements to resize themselves when the user resizes the window.
+
+If you're making a new window, then right click outside any element in QtDesigner and click Layout. This will allow you to lay out all elements.
+
+### Image visualization
+
+See `MainWindow.render_curr_slice()`.
+
+Specifically, note that we use `qimage2ndarray.gray2qimage()` to convert a `np` slice to a `QImage` that is displayed in the image, which is a `QLabel`.
+
+### Other resources
+
+[YouTube playlist](https://www.youtube.com/watch?v=Vde5SH8e1OQ&list=PLzMcBGfZo4-lB8MZfHPLTEHO9zJDDLpYj)
+
+- He exports Python code from QtDesigner and edits the raw Python code, which I think is a terrible approach. But the videos are otherwise great.
+
+[Documentation](https://doc.qt.io/qtforpython/)
+
+### Miscellaneous
+
+[No major differences](https://www.pythonguis.com/faq/pyqt5-vs-pyqt6/#:~:text=As%20we've%20discovered%2C%20there,d%20suggest%20starting%20with%20PyQt6) between PyQt5 and PyQt6.
+
+PySide6 is more "official" than PyQt6, I think. Official documentation always references PySide6. But there are also [no major differences](https://www.pythonguis.com/faq/pyqt6-vs-pyside6/).
+
+Switching to PySide6 broke [window switching](#stackedwidget), and I couldn't figure it out.
+
+qimage2ndarray helps us avoid this, but if rendering `QPixmap` from a `np` array, note that the two libraries treat `w` and `h` differently.
+
+```py
+import numpy as np
+from PyQt6.QtGui import QPixmap, QImage
+from PyQt6.QtWidgets import QMainWindow
+
+class MainWindow(QMainWindow):
+    def __init__(self):
+        pass
+    
+    def test(self):
+        slice_np: np.ndarray = np.array([[65535, 0, 0, 0], [0, 0, 0, 65535]], dtype='uint16')
+        # Note reversed ordering
+        qImg: QImage = QImage(slice_np.data, slice_np.shape[1], slice_np.shape[0], QImage.Format_Grayscale16)
+        self.image.setPixmap(QPixmap(qImg)) 
 ```
 
-<img width="526" alt="image" src="https://user-images.githubusercontent.com/69875698/224999132-0f722c08-3a97-45b7-b2c2-ec2bd8580405.png">
+![](https://user-images.githubusercontent.com/69875698/224999132-0f722c08-3a97-45b7-b2c2-ec2bd8580405.png)
 
-Result
+## [qimage2ndarray](http://hmeine.github.io/qimage2ndarray/)
 
-# `SimpleITK`
+For [image visualization in PyQt GUI](#image-visualization).
 
-- For image processing (rotations, among a lot of other things)
-- Can probably be used in the head circumference computation also
-- [Supports `.nrrd` and `.nii` and `.nii.gz`](https://simpleitk.readthedocs.io/en/master/IO.html)
+[GitHub](https://github.com/hmeine/qimage2ndarray)
 
-## How to use
+[Documentation](http://hmeine.github.io/qimage2ndarray/) (very short)
 
-- [SimpleITK tutorial](https://simpleitk.org/TUTORIAL/)
-    - There are a few setup instructions.
-    - There's also a [repo](https://github.com/SimpleITK/TUTORIAL) with 11 tutorial Jupyter notebooks.
-        - SITK is pretty advanced so the tutorials cover **a lot**. You should skim.
-        - Notebooks 0, 1, and 2 are useful for our project.
-        - Just looking at the names of the other notebooks (i.e., haven't looked at the content), I (Jesse) don't think they'll be of use. Might be wrong.
-    - There's also a list of tutorial YouTube videos. The notebooks are easily understandable though, so I recommend the notebooks.
+In [`src/GUI/main.py`](https://github.com/COMP523TeamD/HeadCircumferenceTool/blob/main/src/main.py), see `MainWindow.render_curr_slice()`.
 
-# `opencv`
+## Matplotlib, ipywidgets
 
-- For computing circumference from an image.
+We used these to render interactive `sitk` images in Jupyter notebooks, but they're not necessary anymore.
 
-## How to use
+See [`SimpleITK.ipynb`](https://github.com/COMP523TeamD/HeadCircumferenceTool/blob/main/Playground/SITK/SimpleITK.ipynb) and [`processing.ipynb`](https://github.com/COMP523TeamD/HeadCircumferenceTool/blob/main/Playground/imgproc/processing.ipynb).
 
-- [Contours](https://docs.opencv.org/4.x/d4/d73/tutorial_py_contours_begin.html) (easy to understand)
-- [findContours](https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html#gadf1ad6a0b82947fa1fe3c3d497f260e0) (full documentation)
-- Run `contours, hierarchy = cv2.findContours(edges, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)`, where edges is a `np.ndarray` binary bitmap representing the contours of an image. `edges` should have 0 values for background and either 1 or 255 for foreground (arc length result will be the same).
-- `contours` is then an array of contours that `findContours` detects.
-- `contours[0]` would be a `np.ndarray` array of arrays that looks like `[[[122  76]] [[121  77]] [[107  77]] ... [[106  78]]]`, which represents boundary points of the contour, based on the documentation.
-- There could be multiple contours (i.e. `contours[0]`, `contours[1]`, `contours[2]`...).
-- `hierarchy` is explained in the `findContours` documentation. tl;dr it's a list with the same number of elements as `contours`. Each element has 4 elements, and the last one is the index of the parent contour. -1 if that contour has no parent.
+## [Argparse](https://docs.python.org/3/library/argparse.html)
 
-# `warnings`, `functools`
+For parsing CLI arguments.
 
-- Not dependencies. These are built into Python.
-- It's to be able to mark functions `@deprecated`.
-  - See imgproc_helpers.py for an example.
+See [`parse_cli.py`](https://github.com/COMP523TeamD/HeadCircumferenceTool/blob/main/src/utils/parse_cli.py).
 
-# `pathlib`
+## pytest
 
-- Also built into Python.
-- Replaces `str` paths.
-- Platform independent ('C:\\...' vs. 'Users/<user>/...` would be a problem with `str` but not `pathlib.Path`)
-- [Python documentation](https://docs.python.org/3/library/pathlib.html)
-- [FreeCodeCamp](https://www.freecodecamp.org/news/how-to-use-pathlib-module-in-python/)
+For unit testing. See tests/.
+
+## Not dependencies (built-in) but worth noting
+
+### warnings, functools
+
+Allow us to mark functions `@deprecated`.
+
+See [`globs.py`](https://github.com/COMP523TeamD/HeadCircumferenceTool/blob/main/src/utils/globs.py).
+
+### [pathlib](https://pathlib.readthedocs.io/en/pep428/)
+
+For maintaining cross-platformness when working with paths.
+
+Specifically, paths on macOS and Linux are like `~/Documents/GitHub/...`
+
+On Windows, it's something like `C:\\idk\how\Windows\works`
+
+Always build a `Path` using the `Path` capabilities, then when a `str` is needed, apply `str()` to convert at the end.
+
+Use the `/` operator to build up a path.
+
+For example, see this code from [`globs.py`](https://github.com/COMP523TeamD/HeadCircumferenceTool/blob/main/src/utils/globs.py).
+
+```py
+from pathlib import Path
+from src.utils.mri_image import MRIImageList, MRIImage
+
+SUPPORTED_EXTENSIONS: tuple = ('*.nii.gz', '*.nii', '*.nrrd')
+EXAMPLE_DATA_DIR: Path = Path.cwd() / 'ExampleData'
+EXAMPLE_IMAGES: list[MRIImage] = []
+
+for type in SUPPORTED_EXTENSIONS:
+    for path in EXAMPLE_DATA_DIR.glob(type):
+        # The MRIImage constructor takes a Path argument
+        # But if it took str, then you would just do str(path) here
+        EXAMPLE_IMAGES.append(MRIImage(path))
+```
